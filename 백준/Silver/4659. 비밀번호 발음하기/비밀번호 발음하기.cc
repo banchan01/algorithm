@@ -1,50 +1,48 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-string tc;
-int mo,ja,cnt=0;
+string s = "";
 
-bool rule(string n) {
-    // 1. 모음 하나 포함
-    cnt = 0;
-    for(char c : n) {
-        if (c=='a'||c=='e'||c=='i'||c=='o'||c=='u') {
-            cnt++;
-            break;
+bool judge(string s) {
+    bool a=false, a_fin=false, b=false, c=false;
+    char prev = 'A';
+    int mo_cnt =0, ja_cnt=0;
+    for(char ch : s) {
+        if((ch=='a' || ch=='e' || ch=='i' || ch=='o' || ch=='u') && !a_fin) {
+            // a 조건
+            a=true;
+            a_fin=true;
         }
+        if(ch=='a' || ch=='e' || ch=='i' || ch=='o' || ch=='u') {
+            // b 조건
+            mo_cnt++;
+            if(mo_cnt > 0) {
+                ja_cnt =0;
+                if(mo_cnt==3) b=true;
+            }
+        } else {
+            ja_cnt++;
+            if(ja_cnt>0) {
+                mo_cnt=0;
+                if(ja_cnt==3) b=true;
+            }
+        }
+        // c 조건
+        if(prev==ch && ch!='e' && ch !='o') {
+            c = true;
+        }
+        prev = ch;
     }
-    // 2. 모음/자음 3개 연속x
-    mo = 0; ja =0 ;
-    for(char c : n) {
-        if (c=='a'||c=='e'||c=='i'||c=='o'||c=='u') {
-            mo++;
-            ja=0;
-        }
-        else {
-            mo =0;
-            ja++;
-        }
-        if(ja==3 || mo ==3) return false;
-    }
-    cnt++;
-
-    // 3. 같은 글자 연속x (ee,oo제외)
-    for(int i=0; i<n.size()-1; i++) {
-        if(n[i] == n[i+1]) {
-            if (n[i] == 'e' || n[i] == 'o') continue;
-            return false;
-        }
-    }
-    cnt++;
-    if(cnt==3) return true;
+    if(a && !b && !c) return true;
     else return false;
 }
 
 int main() {
-    while(cin >> tc) {
-        if (tc == "end") return 0;
-        if(rule(tc)) cout << "<" << tc << ">" << " is acceptable." << '\n';
-        else cout << "<" << tc << ">" << " is not acceptable." << '\n';
+    while(s!="end"){
+        cin >> s;
+        if(s=="end") break;
+        if(judge(s)) cout << "<" + s + ">" << " is acceptable." << '\n';
+        else cout << "<" + s + ">" << " is not acceptable." << '\n';
     }
     return 0;
 }
