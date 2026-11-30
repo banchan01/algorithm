@@ -2,42 +2,56 @@
 using namespace std;
 
 int n;
-string s,ret="";
 vector<string> v;
 
-void go() {
-    while(1) {
-        if(ret.size() && ret.front()=='0') ret.erase(ret.begin());
-        else break;
-    }
-    if(ret.size()==0) ret = "0";
-    v.push_back(ret);
-    ret = "";
-}
-
 bool cmp(string a, string b) {
-    if(a.size()==b.size()) return a<b;
+    if(a.size() == b.size()) return a<b;
     return a.size() < b.size();
 }
 
+string trim(string s) {
+    bool flag=false;
+    if(s[0]=='0') flag=true;
+    for(int i=0; i<s.size(); i++) {
+        if(s[i]=='0') {
+            continue;
+        }
+        else {
+            return s.substr(i);
+        }
+    }
+    if(flag) return "0";
+    else return s;
+}
+
 int main() {
+    ios_base::sync_with_stdio(false); cin.tie(NULL); cout.tie(NULL);
     cin >> n;
     while(n--) {
-        cin >> s;
-        ret = "";
-        for(int i=0;i<s.size();i++) {
-            if(s[i]<65) {
-                ret += s[i];
+        string s; cin >> s;
+        string tmp ="";
+        bool moon = false;
+        for(char ch : s) {
+            if(ch>='0' && ch<='9') {
+                tmp += ch;
+                moon =false;
+            } else {
+                moon=true;
             }
-            else {
-                if(ret.size()) go();
+
+            if(tmp.size() && moon) {
+                v.push_back(trim(tmp));
+                tmp = "";
             }
         }
-        if(ret.size()) go();
+        if(tmp.size()) {
+            v.push_back(trim(tmp));
+            tmp = "";
+        }
     }
-    
-    sort(v.begin(),v.end(),cmp);
-    for(int i=0; i<v.size(); i++) {
-        cout << v[i] << '\n';
+    sort(v.begin(), v.end(), cmp);
+    for(string a : v) {
+        cout << a << '\n';
     }
+    return 0;
 }
