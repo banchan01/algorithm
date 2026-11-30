@@ -1,26 +1,29 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int n,m,j,ed,st=0,cnt=0;
-int scrn[15];
-
+int m,n,j,ret;
+int lft, rght;
 int main() {
-    cin >> n >> m >> j;
-    ed = m;
+    cin >> m >> n;
+    lft = 0; rght = n;
+    cin >> j;
     while(j--) {
-        int apl;
-        cin >> apl;
-        if(st<apl && apl<=ed) continue;
-        else if(apl<=st) {
-            cnt += st-apl+1;
-            st = apl-1;
-            ed = st + m;
-        }
-        else if(ed<apl) {
-            cnt += apl-ed;
-            ed = apl;
-            st = ed - m;
+        int a; cin >>a;
+        if(a>m || a<=0) continue;
+        if (lft<a && a<=rght) continue;
+        else if(a<=lft) {
+            int cha = lft-a+1;
+            lft -= cha;
+            rght -= cha;
+            ret += cha;
+        } 
+        else if(a>rght) {
+            int cha = a-rght;
+            lft += cha;
+            rght += cha;
+            ret += cha;
         }
     }
-    cout << cnt;
+    cout << ret << '\n';
+    return 0;
 }
