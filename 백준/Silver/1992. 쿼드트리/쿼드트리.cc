@@ -2,41 +2,40 @@
 using namespace std;
 
 int n;
-int grid[70][70];
-int visited[70][70];
-int dy[] = {-1,0,1,0};
-int dx[] = {0,1,0,-1};
-string result;
+string ret ="";
+int arr[70][70];
 
-void SRCH(int y,int x, int size) {
-    int init = grid[y][x];
-    for(int i=y; i < y+size; i++) {
-        for(int j=x; j < x+size; j++) {
-            if (grid[i][j] != init) {
-                result.append("(");
-                SRCH(y,x,size/2);
-                SRCH(y, x+size/2, size/2);
-                SRCH(y+size/2, x, size/2);
-                SRCH(y+size/2, x+size/2, size/2);
-                result.append(")");
+// ret 에 결과값을 붙이는 함수.
+void go(int y, int x, int n) {
+    int st = arr[y][x];
+    if(n==1) {
+        ret += to_string(st);
+        return;
+    }
+    for(int i=y; i < y+n; i++) {
+        for(int j=x; j < x+n; j++) {
+            if(arr[i][j] != st) {
+                ret += "(";
+                go(y,x,n/2);
+                go(y, x+n/2, n/2); 
+                go(y+n/2, x, n/2); 
+                go(y+n/2, x+n/2, n/2);
+                ret += ")";
                 return;
             }
         }
     }
-    result.append(to_string(init));
-    return;
+    ret += to_string(st);
 }
 
+
 int main() {
-    // 입력받기
     cin >> n;
     for(int i=0; i<n; i++) {
-        string a;
-        cin >> a;
         for(int j=0; j<n; j++) {
-            grid[i][j] = a[j]-'0';
+            scanf("%1d", &arr[i][j]);
         }
     }
-    SRCH(0,0,n);
-    cout << result;
+    go(0,0,n);
+    cout << ret << '\n';
 }
