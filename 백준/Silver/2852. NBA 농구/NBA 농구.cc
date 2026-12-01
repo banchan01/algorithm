@@ -1,39 +1,53 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int n,team,sc,prv,a=0,b=0,ret1=0,ret2=0;
-string timi;
+int n, team, pv;
+string clok;
 
-string to_t(int b) {
-    string ret = "";
-    string m = "00"+to_string(b/60);
-    string s = "00"+to_string(b%60);
-    return ret = m.substr(m.size()-2,2) + ":" + s.substr(s.size()-2,2);
+vector<string> split(string s, string delim) {
+    vector<string> ret;
+    long long pos;
+    while ((pos = s.find(delim)) != string::npos) {
+        ret.push_back(s.substr(0, pos));   
+        s.erase(0, pos + delim.size());    
+    }
+    ret.push_back(s);                      
+    return ret;
 }
 
-int to_s(string& a) {
-    return stoi(a.substr(0,2))*60 + stoi(a.substr(3,2));
+int to_sc(string clok) {
+    int m,s; vector<string> v = split(clok, ":");
+    m = stoi(v[0]); s = stoi(v[1]);
+    return m*60 + s;
+}
+
+string to_ret(int sc) {
+    string ret = ""; string m = to_string(sc/60); string s = to_string(sc%60);
+    if(m.size()==1) m = "0"+m; if(s.size()==1) s = "0"+s;
+    return m+":"+s;
 }
 
 int main() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(NULL);cout.tie(NULL);
-    cin >> n;
-    while(n--) {
-        cin >> team >> timi;
-        sc = to_s(timi);
-        if(a>b) {
-            ret1 += sc-prv;
-        }
-        if(a<b) {
-            ret2 += sc-prv;
-        }
-        prv = sc;
-        team==1 ? a++ : b++;
-    }
-    if(a>b) ret1 += 48*60 - sc;
-    if(a<b) ret2 += 48*60 - sc;
-    cout << to_t(ret1) << '\n' << to_t(ret2);    
+    cin >> n; int awin = 0; int aret=0, bret=0;
 
+    while(n--) {
+        cin >> team >> clok;
+
+        if(awin>0) {
+            aret += to_sc(clok) - pv;
+        } else if(awin<0) {
+            bret += to_sc(clok) - pv;
+        }
+        if(team==1) awin++; 
+        else awin--;
+        pv = to_sc(clok);
+    }
+    if(awin>0) {
+        aret += to_sc("48:00") - pv;
+    } else if(awin<0) {
+        bret += to_sc("48:00") - pv;
+    }
+
+    cout << to_ret(aret) << '\n' << to_ret(bret) << '\n';
     return 0;
 }
