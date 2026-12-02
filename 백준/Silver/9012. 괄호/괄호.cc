@@ -2,31 +2,30 @@
 using namespace std;
 
 int t;
-string ps;
-stack<char> st;
+string s;
 
-string VPS(string a) {
-    st = stack<char>();
-    for (auto c : a) {
-        if(c=='(') {
-            st.push(c);
-        }
-        else {
-            if(st.size()) {
+string vps(string s) {
+    stack<char> st;
+    for(char ch : s) {
+        if(ch=='(') {
+            st.push(ch);
+        } else {
+            if(st.size() && st.top()== '(') {
                 st.pop();
+            } else {
+                st.push(ch);
             }
-            else return "NO";
         }
     }
-    if(st.size()) return "NO";
-    else return "YES";
+    if(st.empty()) return "YES";
+    else return "NO";
 }
 
 int main() {
     cin >> t;
     while(t--) {
-        cin >> ps;
-        cout << VPS(ps) << '\n';
+        cin >> s;
+        cout << vps(s) << '\n';
     }
     return 0;
 }
