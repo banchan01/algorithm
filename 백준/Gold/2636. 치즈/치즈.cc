@@ -1,59 +1,61 @@
 #include <bits/stdc++.h>
 using namespace std;
-int a[104][104], visited[104][104];
+
+int m,n;
+int nam=0, cnt=0, rm=0;
+int arr[105][105];
+bool visited[105][105];
 int dy[] = {-1,0,1,0};
 int dx[] = {0,1,0,-1};
-int m,n,cnt=0,cnt1;
-vector <pair<int,int>> v;
 
-void go(int y, int x) {
-    visited[y][x] = 1;
+pair<int,int> zr; bool flag = false;
 
-    if(a[y][x]== 1){
-        v.push_back({y,x});
-        return;
-    }
+int dfs(int y, int x) {
+    visited[y][x] = true; int cret =0;
     for(int i=0; i<4; i++) {
-        int ny = y + dy[i];
-        int nx = x + dx[i];
-
-        if(ny<0 || nx <0 || ny >=m || nx >=n) continue;
-        if (visited[ny][nx] == 1) continue;
-        go(ny,nx);
+        int ny = dy[i] + y;
+        int nx = dx[i] + x;
+        if(ny<0 || ny>=m || nx<0 || nx>=n || arr[ny][nx]==2) continue;
+        if(visited[ny][nx]) continue;
+        if(arr[ny][nx]==1) {
+            arr[ny][nx]=2;
+            cret++;
+            visited[ny][nx]=true;
+            continue;
+        }
+        cret += dfs(ny,nx);
     }
-    return;
+    return cret;
 }
+
 
 
 
 int main() {
-    // 입력받기
     cin >> m >> n;
     for(int i=0; i<m; i++) {
         for(int j=0; j<n; j++) {
-            cin >> a[i][j];
+            cin >> arr[i][j];
+            if(arr[i][j] == 0 && !flag) {
+                zr = {i,j};
+                flag = true;
+            }
+            if(arr[i][j]==1) nam++;
         }
     }
-
-    //DFS
-    while(true) {
-        fill(&visited[0][0], &visited[0][0]+ 104*104, 0);
-        v.clear();
-        go(0,0);
-        cnt1 = v.size();
-        for(pair<int,int> b : v) {
-            a[b.first][b.second] = 0;
-        }
+    while(nam>0) {
         cnt++;
-
-        bool flag = true;
-        for(int i =0;  i<m; i++) {
-            for(int j=0; j<n; j++) {
-                if(a[i][j]==1) flag = false;
+        fill(&visited[0][0], &visited[0][0]+105*105, false);
+        rm = dfs(zr.first, zr.second);
+        for(int i=0; i<m; i++) {
+            for(int j=0;j<n;j++) {
+                if(arr[i][j]==2) {
+                    arr[i][j]=0;
+                }
             }
         }
-        if(flag) break;        
+        nam-=rm;
     }
-    cout << cnt << '\n' << cnt1 << '\n';
+    cout << cnt << '\n' << rm << '\n';
     return 0;
-}
+} 
