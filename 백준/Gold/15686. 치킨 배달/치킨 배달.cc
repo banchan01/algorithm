@@ -19,6 +19,7 @@ void combi(int start, vector<int>& b) {
             tmp += mn;
         }
         ret = min(ret, tmp);
+        return;
     }
     for(int i=start+1; i<chicken.size(); i++) {
         b.push_back(i);
