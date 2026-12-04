@@ -1,23 +1,35 @@
 #include <bits/stdc++.h>
 using namespace std;
-int n;
-int a[1000005];
-int result[1000005];
-stack<int> st;
+
+int n,a;
+stack<pair<int,int>> st;
+vector<pair<int,int>> ret;
+
+bool cmp(pair<int,int>& a, pair<int,int>& b ) {
+    return a.first < b.first;
+}
 
 int main() {
-    memset(result,-1,sizeof(result));
     cin >> n;
     for(int i=0; i<n; i++) {
-        cin >> a[i];
-        while(!st.empty() && a[st.top()] < a[i]) {
-            result[st.top()] = a[i];
-            st.pop();
+        cin >> a;
+        while(1) {
+            if(st.size() && st.top().second < a) {
+                ret.push_back({st.top().first, a});
+                st.pop();
+            }
+            else break;
         }
-        st.push(i);
+        st.push({i,a});
     }
-    for(int i=0; i<n; i++) {
-        cout << result[i] << ' ';
+    while(!st.empty()) {
+        ret.push_back({st.top().first, -1});
+        st.pop();
     }
+    sort(ret.begin(),ret.end(), cmp);
+    for(pair<int,int> a : ret) {
+        cout << a.second << ' ';
+    }
+
     return 0;
-}
+}   
