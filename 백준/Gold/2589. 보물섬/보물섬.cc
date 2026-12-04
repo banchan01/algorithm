@@ -1,53 +1,54 @@
 #include <bits/stdc++.h>
 using namespace std;
-int n,m,_max=-1;
+
+int l,w, tmp, mx=-100, a,b;
 char arr[55][55];
 int visited[55][55];
-int dy[4] = {-1,0,1,0};
-int dx[4] = {0,1,0,-1};
+vector<pair<int,int>> land;
+int dy[] = {-1,0,1,0};
+int dx[] = {0,1,0,-1};
+int ny=0,nx=0,bfs_mx=-100;
 
-void bfs(int y, int x) {
-    visited[y][x] = 1;
+int bfs(int y, int x) {
     queue<pair<int,int>> q;
+    visited[y][x] =0;
     q.push({y,x});
-
+    bfs_mx = 0;
     while(q.size()) {
-        tie(y,x) = q.front(); q.pop();
+        tie(a,b) = q.front(); q.pop();
         for(int i=0; i<4; i++) {
-            int ny = y + dy[i];
-            int nx = x + dx[i];
-            if(nx < 0 || ny <0 || nx >=m || ny>=n) continue;
-            if(arr[ny][nx]=='W') continue;
-            if(visited[ny][nx]) continue;
-            visited[ny][nx] = visited[y][x]+1;
+            ny = dy[i] + a;
+            nx = dx[i] + b;
+            if(ny<0 || ny>=l || nx<0 || nx>=w || arr[ny][nx]=='W') continue;
+            if(visited[ny][nx] != -1) continue;
+            visited[ny][nx] = visited[a][b] +1;
+            bfs_mx= max(bfs_mx, visited[ny][nx]);
             q.push({ny,nx});
-            _max = max(_max, visited[ny][nx]);
         }
     }
-    return;
-
+    return bfs_mx;
 }
 
 
+
 int main() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(NULL); cout.tie(NULL);
-
-    cin >> n >> m;
-    for(int i=0; i<n; i++) {
-        for(int j=0; j<m; j++) {
-            cin >> arr[i][j];
-        }
-    }
-
-    for(int i=0; i<n; i++) {
-        for(int j=0; j<m; j++) {
+    cin >> l >> w;
+    for(int i=0; i<l; i++) {
+        for(int j=0; j<w; j++) {
+            scanf(" %c", &arr[i][j]);
             if(arr[i][j]=='L') {
-                memset(visited,0,sizeof(visited));
-                bfs(i,j);
+                land.push_back({i,j});
             }
         }
+    }  
+    int cnt =0;
+    for(pair<int,int> pr : land) {
+        fill(&visited[0][0], &visited[0][0]+55*55, -1);
+        tmp = bfs(pr.first, pr.second);
+        mx = max(mx, tmp);
     }
-    cout << _max-1 << '\n';
+
+    cout << mx << '\n';
+
     return 0;
 }
