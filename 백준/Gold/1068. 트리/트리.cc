@@ -1,19 +1,24 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-int n, a, root, r;
-vector<int> v[55];
+int n,a,root,t;
+vector<int> adj[55];
 
 int dfs(int root) {
-    int ret=0; int child=0;
-    for(int there : v[root]) {
-        if(there==r) continue;
-        ret += dfs(there);
+    int ret=0, child=0;
+    for(int there : adj[root]) {
+        if(there==t) {
+            continue;
+        }
         child++;
+        ret += dfs(there);
     }
-    if(child==0) return 1;
+    if(child==0) {
+        ret++;
+    }
     return ret;
 }
+
 
 int main() {
     cin >> n;
@@ -23,11 +28,11 @@ int main() {
             root=i;
             continue;
         }
-        v[a].push_back(i);
+        adj[a].push_back(i);
     }
-    cin >> r;
-    if(r==root) {
-        cout << 0 << '\n'; return 0;
+    cin >> t;
+    if(t==root) {
+        cout << "0" << '\n'; return 0;
     }
     cout << dfs(root) << '\n';
     return 0;
