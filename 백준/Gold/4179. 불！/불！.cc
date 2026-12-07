@@ -1,71 +1,69 @@
 #include <bits/stdc++.h>
 using namespace std;
+#define INF 1e9
 
-int r,c,y,x,result=-1;
-char arr[1005][1005];
-pair<int,int> jh;
-queue<pair<int,int>> q,p;
+int r,c, y,x;
+char miro[1005][1005];
+vector<pair<int,int>> fire;
+pair<int,int> start;
+int bul[1005][1005];
+int jihun[1005][1005];
+queue<pair<int,int>> q;
 int dy[] = {-1,0,1,0};
 int dx[] = {0,1,0,-1};
-int jh_visited[1005][1005] ={0};
-int fr_visited[1005][1005] ={0};
 
 
 int main() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(NULL), cout.tie(NULL);
-    fill(&fr_visited[0][0], &fr_visited[0][0] + 1005 * 1005, 987654321);
     cin >> r >> c;
     for(int i=0; i<r; i++) {
-        for(int j=0;j<c;j++) {
-            cin >> arr[i][j];
-            if(arr[i][j]=='J') jh = {j,i};
-            if(arr[i][j]=='F') {
-                fr_visited[i][j] = 1;
-                q.push({i,j});
+        for(int j=0; j<c; j++) {
+            scanf(" %c", &miro[i][j]);
+            if(miro[i][j]=='F') {
+                fire.push_back({i,j});
+            }
+            if(miro[i][j]=='J') start = {i,j};
+        }
+    }
+    // fire 먼저 퍼트림.
+    fill(&bul[0][0], &bul[0][0] + 1005*1005, INF);
+    for(pair<int,int> fr : fire) {
+        bul[fr.first][fr.second] = 1; q.push({fr.first,fr.second});
+        while(q.size()) {
+            tie(y,x) = q.front(); q.pop();
+            for(int i=0; i<4; i++) {
+                int ny = dy[i] + y;
+                int nx = dx[i] + x;
+                if(ny <0 || ny >=r || nx <0 || nx>=c || miro[ny][nx]=='#') continue;
+                if(bul[ny][nx] <= bul[y][x]+1) continue;
+                bul[ny][nx] = bul[y][x] +1;
+                q.push({ny,nx});
             }
         }
     }
-
-    // 불 번지게 하기
+    q = queue<pair<int,int>>();
+    // 지훈이 출발
+    fill(&jihun[0][0], &jihun[0][0] + 1005*1005, INF);
+    jihun[start.first][start.second] = 1; q.push({start.first, start.second});
     while(q.size()) {
-        tie(y,x) = q.front();
-        q.pop();
-        for(int i=0;i<4;i++) {
-            int ny = y + dy[i];
-            int nx = x + dx[i];
-            if(ny<0 || nx<0 || ny>=r || nx>=c) continue;
-            if(fr_visited[ny][nx]!=987654321 || arr[ny][nx]=='#') continue;
-            fr_visited[ny][nx] = fr_visited[y][x] + 1;
+        tie(y,x) = q.front(); q.pop();
+        if((y==0 && 0<=x && x<c) || (y==r-1 && 0<=x && x<c) || (0<=y && y<r && x==0) || (0<=y && y<r && x==c-1) && miro[y][x]=='.') {
+            cout << jihun[y][x] << '\n';
+            return 0;
+        }
+        for(int i=0; i<4; i++) {
+            int ny = dy[i] + y;
+            int nx = dx[i] + x;
+            if(ny <0 || ny >=r || nx <0 || nx>=c || miro[ny][nx]=='#') continue;
+            if(jihun[ny][nx] <= jihun[y][x]+1) continue;
+            jihun[ny][nx] = jihun[y][x] +1;
+            if(jihun[ny][nx] >= bul[ny][nx]) continue;
+            if((ny==0 && 0<=nx && nx<c) || (ny==r-1 && 0<=nx && nx<c) || (0<=ny && ny<r && nx==0) || (0<=ny && ny<r && nx==c-1) && miro[ny][nx]=='.') {
+                cout << jihun[ny][nx] << '\n';
+                return 0;
+            }
             q.push({ny,nx});
-        }
+        }    
     }
-
-    // 지훈이 탈출 시작
-    jh_visited[jh.second][jh.first] =1;
-    p.push({jh.second,jh.first});
-    while(p.size()) {
-        tie(y,x) = p.front();
-        p.pop();
-        if(y==r-1 || x== c-1 ||y==0 || x==0) {
-            result = jh_visited[y][x];
-            break;
-        }
-        for(int i=0;i<4;i++) {
-            int ny = y + dy[i];
-            int nx = x + dx[i];
-            if(ny<0 || nx<0 || ny>=r || nx>=c || arr[ny][nx]=='#') continue;
-            if(jh_visited[ny][nx]) continue;
-            if(fr_visited[ny][nx]<=jh_visited[y][x]+1) continue;
-            jh_visited[ny][nx] = jh_visited[y][x]+1;
-            p.push({ny,nx});
-        }
-    }
-    if(result>0) {
-        cout << result << '\n';
-    }
-    else {
-        cout << "IMPOSSIBLE \n";
-    }
+    cout << "IMPOSSIBLE" << '\n';
     return 0;
 }
