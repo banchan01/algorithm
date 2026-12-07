@@ -46,7 +46,7 @@ int main() {
     jihun[start.first][start.second] = 1; q.push({start.first, start.second});
     while(q.size()) {
         tie(y,x) = q.front(); q.pop();
-        if((y==0 && 0<=x && x<c) || (y==r-1 && 0<=x && x<c) || (0<=y && y<r && x==0) || (0<=y && y<r && x==c-1) && miro[y][x]=='.') {
+        if(y==0 || y==r-1 || x==0 || x==c-1) {
             cout << jihun[y][x] << '\n';
             return 0;
         }
@@ -57,10 +57,6 @@ int main() {
             if(jihun[ny][nx] <= jihun[y][x]+1) continue;
             jihun[ny][nx] = jihun[y][x] +1;
             if(jihun[ny][nx] >= bul[ny][nx]) continue;
-            if((ny==0 && 0<=nx && nx<c) || (ny==r-1 && 0<=nx && nx<c) || (0<=ny && ny<r && nx==0) || (0<=ny && ny<r && nx==c-1) && miro[ny][nx]=='.') {
-                cout << jihun[ny][nx] << '\n';
-                return 0;
-            }
             q.push({ny,nx});
         }    
     }
